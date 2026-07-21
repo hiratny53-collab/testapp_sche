@@ -1,1281 +1,186 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ココ調整 - リアルタイム日程調整ツール</title>
-  
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  
-  <!-- Firebase v10 Compat SDK (オンライン同期用) -->
-  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
-
-  <!-- Google Fonts (Inter & Noto Sans JP) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+JP:wght@300;400;500;700;900&display=swap" rel="stylesheet">
-
-  <!-- プレミアムUI用のカスタムCSSアニメーション -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>生成AIサービス & 現行モデルガイド</title>
+  <meta name="description" content="主要な生成AIサービスと現行モデルの特徴を、やさしい色合いのシンプルなデザインで紹介するガイドサイトです。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet" />
   <style>
+    :root {
+      --bg: #f6f3ec;
+      --card: #fffdf8;
+      --ink: #263238;
+      --muted: #607077;
+      --line: #e7dfd2;
+      --green: #6f9d87;
+      --blue: #7da7bf;
+      --lavender: #a99acb;
+      --sand: #ead9b8;
+      --shadow: 0 18px 45px rgba(66, 54, 34, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
-      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+      margin: 0;
+      font-family: "Noto Sans JP", system-ui, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 8% 4%, rgba(125, 167, 191, .18), transparent 32rem),
+        radial-gradient(circle at 88% 12%, rgba(169, 154, 203, .16), transparent 28rem),
+        var(--bg);
+      line-height: 1.75;
     }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: scale(0.98) translateY(8px); }
-      to { opacity: 1; transform: scale(1) translateY(0); }
+
+    a { color: inherit; }
+    .container { width: min(1120px, calc(100% - 32px)); margin: 0 auto; }
+
+    header {
+      position: sticky; top: 0; z-index: 10;
+      background: rgba(246, 243, 236, .86);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(231, 223, 210, .8);
     }
-    .animate-fade-in {
-      animation: fadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-    /* スムーズなスクロールバー */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #f1f5f9;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
-      border-radius: 4px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #94a3b8;
+    .nav { min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 900; letter-spacing: .03em; }
+    .logo { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 14px; background: linear-gradient(135deg, var(--green), var(--blue)); color: white; box-shadow: var(--shadow); }
+    nav { display: flex; gap: 18px; color: var(--muted); font-size: 14px; font-weight: 700; }
+    nav a { text-decoration: none; }
+    nav a:hover { color: var(--ink); }
+
+    .hero { padding: 86px 0 58px; }
+    .hero-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 36px; align-items: center; }
+    .eyebrow { display: inline-flex; gap: 8px; align-items: center; padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); background: rgba(255,253,248,.65); font-size: 13px; font-weight: 700; }
+    h1 { margin: 18px 0 18px; font-size: clamp(38px, 6vw, 68px); line-height: 1.08; letter-spacing: -.04em; }
+    .lead { max-width: 680px; color: var(--muted); font-size: clamp(16px, 2vw, 19px); }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+    .button { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 18px; border-radius: 999px; text-decoration: none; font-weight: 800; border: 1px solid var(--line); background: var(--card); }
+    .button.primary { background: var(--ink); color: white; border-color: var(--ink); }
+    .hero-card { background: rgba(255,253,248,.72); border: 1px solid var(--line); border-radius: 32px; padding: 28px; box-shadow: var(--shadow); }
+    .metric { padding: 18px 0; border-bottom: 1px solid var(--line); }
+    .metric:last-child { border-bottom: 0; }
+    .metric b { display: block; font-size: 28px; line-height: 1.2; }
+    .metric span { color: var(--muted); font-size: 14px; }
+
+    section { padding: 42px 0; }
+    .section-title { display: flex; align-items: end; justify-content: space-between; gap: 18px; margin-bottom: 22px; }
+    h2 { margin: 0; font-size: clamp(28px, 4vw, 42px); line-height: 1.2; letter-spacing: -.03em; }
+    .note { color: var(--muted); font-size: 14px; max-width: 520px; }
+    .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .card { background: rgba(255,253,248,.78); border: 1px solid var(--line); border-radius: 24px; padding: 22px; box-shadow: 0 10px 30px rgba(66, 54, 34, .05); }
+    .card h3 { margin: 0 0 10px; font-size: 20px; }
+    .card p { margin: 0; color: var(--muted); font-size: 14px; }
+    .tag { display: inline-block; margin-bottom: 14px; padding: 4px 10px; border-radius: 999px; background: #eef5ef; color: #416b57; font-size: 12px; font-weight: 800; }
+    .tag.blue { background: #edf4f7; color: #4e7285; }
+    .tag.purple { background: #f2eff8; color: #725f9b; }
+    .tag.sand { background: #f8efdc; color: #876e3d; }
+
+    table { width: 100%; border-collapse: collapse; overflow: hidden; border-radius: 24px; background: rgba(255,253,248,.82); box-shadow: var(--shadow); }
+    th, td { padding: 18px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--muted); font-size: 13px; background: rgba(234,217,184,.22); }
+    td:first-child { font-weight: 900; white-space: nowrap; }
+    tr:last-child td { border-bottom: 0; }
+
+    .usecases { grid-template-columns: repeat(3, 1fr); }
+    .source-list { margin: 0; padding-left: 20px; color: var(--muted); }
+    footer { padding: 42px 0 56px; color: var(--muted); font-size: 13px; }
+
+    @media (max-width: 860px) {
+      .hero-grid, .grid, .usecases { grid-template-columns: 1fr; }
+      nav { display: none; }
+      th:nth-child(3), td:nth-child(3) { display: none; }
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased min-h-screen pb-16">
-
-  <!-- ヘッダー -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-      <div class="flex items-center space-x-3 cursor-pointer" onclick="resetToCreate()">
-        <div class="bg-indigo-600 text-white p-2.5 rounded-xl shadow-md flex items-center justify-center">
-          <!-- Calendar Icon -->
-          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-          </svg>
-        </div>
-        <div>
-          <span class="font-extrabold text-xl tracking-tight bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent">
-            ココ調整
-          </span>
-          <span class="text-[10px] text-slate-400 font-bold block -mt-1 hidden sm:block">完全リアルタイム日程調整</span>
-        </div>
-      </div>
-
-      <div class="flex items-center space-x-3">
-        <button id="btn-back-home" onclick="triggerResetEvent()" class="hidden flex items-center space-x-1.5 text-xs sm:text-sm text-slate-600 hover:text-indigo-600 px-3 py-2 rounded-lg hover:bg-slate-100 transition-all font-bold">
-          <!-- Home Icon -->
-          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-          </svg>
-          <span>新規調整を作成</span>
-        </button>
-
-        <span id="connection-badge" class="inline-flex items-center px-2.5 py-1 text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded-full">
-          <span class="w-1.5 h-1.5 bg-amber-500 rounded-full mr-1.5"></span>
-          ローカル体験モード
-        </span>
-      </div>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand"><div class="logo">AI</div><span>生成AIモデルガイド</span></div>
+      <nav aria-label="主要ナビゲーション">
+        <a href="#services">サービス</a>
+        <a href="#models">現行モデル</a>
+        <a href="#usecases">選び方</a>
+        <a href="#sources">出典</a>
+      </nav>
     </div>
   </header>
 
-  <!-- メインコンテンツ領域 -->
-  <main id="root" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 w-full">
-    <!-- JSから動的に描画されます -->
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="eyebrow">2026年7月時点の概況</span>
+          <h1>生成AIサービスと現行モデルを、やさしく整理。</h1>
+          <p class="lead">ChatGPT、Claude、Gemini、Grokなどの主要サービスを、得意分野・モデル名・選び方の観点でシンプルに比較できる入門サイトです。</p>
+          <div class="cta-row">
+            <a class="button primary" href="#models">モデル一覧を見る</a>
+            <a class="button" href="#usecases">用途別に選ぶ</a>
+          </div>
+        </div>
+        <aside class="hero-card" aria-label="サイトの概要">
+          <div class="metric"><b>4</b><span>主要な生成AIサービスを掲載</span></div>
+          <div class="metric"><b>1分</b><span>用途別の向き・不向きをざっくり把握</span></div>
+          <div class="metric"><b>やさしい配色</b><span>低コントラストすぎず、長く読んでも疲れにくい画面</span></div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="services">
+      <div class="container">
+        <div class="section-title"><h2>代表的な生成AIサービス</h2><p class="note">文章作成、調査、コーディング、画像生成、音声・動画など、同じ「生成AI」でも強みはサービスごとに異なります。</p></div>
+        <div class="grid">
+          <article class="card"><span class="tag">OpenAI</span><h3>ChatGPT / OpenAI API</h3><p>会話、業務文書、分析、コード支援まで幅広い用途に対応。APIで自社アプリに組み込みやすいのも特徴です。</p></article>
+          <article class="card"><span class="tag blue">Anthropic</span><h3>Claude</h3><p>長文読解、丁寧な文章生成、コーディング支援に強み。安全性と指示追従性を重視する用途に向いています。</p></article>
+          <article class="card"><span class="tag purple">Google</span><h3>Gemini</h3><p>Googleの検索・Workspace・開発者向けAPIと連携しやすいサービス。マルチモーダル活用にも適しています。</p></article>
+          <article class="card"><span class="tag sand">xAI</span><h3>Grok</h3><p>リアルタイム性やコーディング、エージェント的な作業を意識したモデル群を提供。Xとの親和性も特徴です。</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="models">
+      <div class="container">
+        <div class="section-title"><h2>現行モデルの早見表</h2><p class="note">モデルは頻繁に更新されます。導入前には各社の公式ドキュメントで名称・料金・提供地域を確認してください。</p></div>
+        <table>
+          <thead><tr><th>サービス</th><th>主な現行モデル</th><th>向いている用途</th><th>ひとこと</th></tr></thead>
+          <tbody>
+            <tr><td>OpenAI</td><td>GPT-5.6系、GPT-5.5系</td><td>専門的な文章、複雑な推論、コーディング、業務自動化</td><td>高性能モデルから軽量モデルまで選択肢が広い。</td></tr>
+            <tr><td>Claude</td><td>Claude Opus 4.8、Claude Sonnet 4系</td><td>長文理解、コードレビュー、エージェント作業、自然な文書作成</td><td>丁寧な出力と長い作業の安定性が魅力。</td></tr>
+            <tr><td>Gemini</td><td>Gemini 3.5 / 3系、Flash、Nano Banana、Veo</td><td>Google連携、画像・動画を含むマルチモーダル、低遅延処理</td><td>用途別モデルが多く、プロダクト連携に強い。</td></tr>
+            <tr><td>Grok</td><td>Grok 4.5、Grok Imagine、Grok Voice</td><td>コード、チャット、画像・動画・音声生成</td><td>汎用モデルとメディア生成APIを用途で使い分ける。</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="usecases">
+      <div class="container">
+        <div class="section-title"><h2>用途別の選び方</h2><p class="note">最初は「何を作りたいか」から選ぶと、モデル選定がシンプルになります。</p></div>
+        <div class="grid usecases">
+          <article class="card"><h3>社内文書・メール作成</h3><p>正確さと読みやすさを重視。下書き、要約、言い換えを任せ、最終確認は人が行いましょう。</p></article>
+          <article class="card"><h3>開発・コード支援</h3><p>要件整理、実装、テスト作成、レビューに活用。リポジトリ全体を読める開発者向け環境と相性が良いです。</p></article>
+          <article class="card"><h3>画像・動画・音声</h3><p>専用モデルやAPIを選ぶのが近道。商用利用時は著作権、肖像権、ブランドガイドラインも確認しましょう。</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="sources">
+      <div class="container card">
+        <h2>参考にした公式情報</h2>
+        <ul class="source-list">
+          <li><a href="https://developers.openai.com/api/docs/models/all" target="_blank" rel="noopener">OpenAI API Models</a></li>
+          <li><a href="https://platform.claude.com/docs/en/about-claude/models/overview" target="_blank" rel="noopener">Anthropic Claude models overview</a></li>
+          <li><a href="https://ai.google.dev/gemini-api/docs/models" target="_blank" rel="noopener">Google Gemini API models</a></li>
+          <li><a href="https://docs.x.ai/developers/models" target="_blank" rel="noopener">xAI model documentation</a></li>
+        </ul>
+      </div>
+    </section>
   </main>
 
-  <!-- トースト通知コンテナ -->
-  <div id="toast-container" class="fixed top-20 left-1/2 transform -translate-x-1/2 z-50"></div>
-
-  <!-- ダイアログモーダルコンテナ -->
-  <div id="modal-container" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center z-50 p-4"></div>
-
-  <script>
-    // デモ用プリセットデータ
-    const MOCK_PRESETS = {
-      title: "【定例】開発進捗＆システムUIリニューアル確認会",
-      description: "次期日程調整システムのUI設計進捗の確認と、リリースまでの主要マイルストーンを共有します。事前に配布されたFigmaモックに目を通しておいてください。",
-      hostName: "管理者 佐藤",
-      duration: "60分",
-      slots: [
-        { id: "slot-1", date: "2026-07-06", startTime: "10:00", endTime: "11:00" },
-        { id: "slot-2", date: "2026-07-06", startTime: "14:00", endTime: "15:00" },
-        { id: "slot-3", date: "2026-07-07", startTime: "11:00", endTime: "12:00" },
-        { id: "slot-4", date: "2026-07-07", startTime: "16:00", endTime: "17:00" },
-        { id: "slot-5", date: "2026-07-08", startTime: "13:00", endTime: "14:00" },
-      ],
-      responses: [
-        {
-          id: "res-1",
-          name: "高橋（フロントエンド）",
-          answers: { "slot-1": "yes", "slot-2": "maybe", "slot-3": "no", "slot-4": "yes", "slot-5": "yes" },
-          comment: "月曜午前はチームミーティングがありますが、ずらせるので調整可能です。"
-        },
-        {
-          id: "res-2",
-          name: "鈴木（バックエンド）",
-          answers: { "slot-1": "no", "slot-2": "yes", "slot-3": "yes", "slot-4": "no", "slot-5": "yes" },
-          comment: "火曜日なら比較的どの時間帯でも対応可能です。"
-        },
-        {
-          id: "res-3",
-          name: "渡辺（デザイナー）",
-          answers: { "slot-1": "maybe", "slot-2": "maybe", "slot-3": "yes", "slot-4": "yes", "slot-5": "no" },
-          comment: "水曜日は終日別件の撮影が入ってしまっています。"
-        }
-      ]
-    };
-
-    // グローバルアプリケーションステート
-    let state = {
-      view: 'create', // 'create' | 'dashboard'
-      currentEventId: null,
-      loadingEvent: false,
-      event: {
-        title: "",
-        description: "",
-        hostName: "",
-        duration: "60分",
-        slots: [],
-        responses: [],
-        finalizedSlotId: null
-      },
-      // 候補スロット登録用のテンポラリ変数
-      tempDate: "",
-      tempStartTime: "10:00",
-      tempEndTime: "11:00",
-      // 回答者フォーム用のテンポラリ変数
-      activeTab: 'overview', // 'overview' | 'respond' | 'host-actions'
-      respondentName: "",
-      respondentAnswers: {},
-      respondentComment: ""
-    };
-
-    // Firebase接続周りの変数
-    let db = null;
-    let auth = null;
-    let appId = 'default-app-id';
-    let isFirebaseInitialized = false;
-
-    function initFirebase() {
-      // ウィンドウのグローバル定義を安全にチェック
-      const hasConfig = typeof window.__firebase_config !== 'undefined' && window.__firebase_config;
-      if (hasConfig) {
-        try {
-          const firebaseConfig = JSON.parse(window.__firebase_config);
-          firebase.initializeApp(firebaseConfig);
-          auth = firebase.auth();
-          db = firebase.firestore();
-          appId = typeof window.__app_id !== 'undefined' ? window.__app_id : 'default-app-id';
-          isFirebaseInitialized = true;
-
-          // 匿名ログインの実行
-          auth.signInAnonymously().catch(err => console.error("Firebase匿名サインインに失敗:", err));
-          
-          // バッジ表示の更新
-          const badge = document.getElementById('connection-badge');
-          badge.className = "inline-flex items-center px-2.5 py-1 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full";
-          badge.innerHTML = `<span class="w-1.5 h-1.5 bg-emerald-500 rounded-full mr-1.5 animate-pulse"></span>リアルタイム通信中`;
-        } catch (e) {
-          console.error("Firebase初期化失敗。ローカルモードで動作します:", e);
-        }
-      }
-    }
-
-    // 招待URLなどのハッシュ監視によるルーティング
-    function handleRouting() {
-      const hash = window.location.hash;
-      const match = hash.match(/^#\/event\/([a-zA-Z0-9_-]+)$/);
-      if (match) {
-        const id = match[1];
-        state.currentEventId = id;
-        state.view = 'dashboard';
-        state.activeTab = 'overview';
-        document.getElementById('btn-back-home').classList.remove('hidden');
-        syncEventFromCloud(id);
-      } else {
-        state.currentEventId = null;
-        state.view = 'create';
-        document.getElementById('btn-back-home').classList.add('hidden');
-        render();
-      }
-    }
-
-    // クラウドからのデータ同期監視
-    let unsubscribeSync = null;
-    function syncEventFromCloud(id) {
-      if (!isFirebaseInitialized || !db) {
-        // Firebaseがない場合はローカルステートのままダッシュボードに遷移
-        render();
-        return;
-      }
-
-      if (unsubscribeSync) unsubscribeSync();
-
-      state.loadingEvent = true;
-      render();
-
-      const docRef = db.collection('artifacts').doc(appId).collection('public').doc('data').collection('events').doc(id);
-      unsubscribeSync = docRef.onSnapshot((docSnap) => {
-        state.loadingEvent = false;
-        if (docSnap.exists) {
-          state.event = docSnap.data();
-          // 回答用の初期オブジェクト準備
-          if (Object.keys(state.respondentAnswers).length === 0) {
-            state.event.slots.forEach(s => {
-              state.respondentAnswers[s.id] = 'yes';
-            });
-          }
-        } else {
-          showToast("指定された日程調整データが見つかりませんでした。", "error");
-          window.location.hash = "";
-        }
-        render();
-      }, (err) => {
-        state.loadingEvent = false;
-        console.error("データ同期エラー:", err);
-        showToast("データの読み込みに失敗しました", "error");
-        render();
-      });
-    }
-
-    // 日付フォーマット変換
-    function formatDate(dateStr) {
-      if (!dateStr) return "";
-      const days = ["日", "月", "火", "水", "木", "金", "土"];
-      const d = new Date(dateStr);
-      return `${d.getMonth() + 1}月${d.getDate()}日(${days[d.getDay()]})`;
-    }
-
-    // カスタムトーストの表示
-    function showToast(message, type = "success") {
-      const container = document.getElementById('toast-container');
-      const toast = document.createElement('div');
-      toast.className = `flex items-center space-x-2 px-5 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-bold animate-fade-in mb-2 ${
-        type === 'error' ? 'bg-rose-50 border-rose-200 text-rose-800' : 'bg-emerald-50 border-emerald-200 text-emerald-800'
-      }`;
-      
-      const icon = type === 'error' 
-        ? `<svg class="w-4 h-4 text-rose-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" /></svg>`
-        : `<svg class="w-4 h-4 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" /></svg>`;
-      
-      toast.innerHTML = `${icon}<span>${message}</span>`;
-      container.appendChild(toast);
-
-      setTimeout(() => {
-        toast.remove();
-      }, 3500);
-    }
-
-    // カスタムダイアログの表示
-    function showConfirmModal(title, message, onConfirm) {
-      const modal = document.getElementById('modal-container');
-      modal.innerHTML = `
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 transform scale-100 transition-all animate-fade-in">
-          <div class="flex items-center space-x-3 text-indigo-600 mb-2">
-            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-            </svg>
-            <h3 class="text-lg font-bold text-slate-900">${title}</h3>
-          </div>
-          <p class="text-slate-600 text-sm mb-6 leading-relaxed">${message}</p>
-          <div class="flex justify-end space-x-2.5">
-            <button onclick="closeModal()" class="px-4 py-2 text-sm font-semibold text-slate-500 hover:text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-all">
-              キャンセル
-            </button>
-            <button id="modal-confirm-btn" class="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-lg shadow-indigo-100 transition-all">
-              実行する
-            </button>
-          </div>
-        </div>
-      `;
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-
-      document.getElementById('modal-confirm-btn').onclick = () => {
-        onConfirm();
-        closeModal();
-      };
-    }
-
-    function closeModal() {
-      const modal = document.getElementById('modal-container');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    // 候補スロットの追加
-    function handleAddSlot(e) {
-      if (e) e.preventDefault();
-      const dateVal = document.getElementById('input-date').value;
-      const startVal = document.getElementById('input-start').value;
-      const endVal = document.getElementById('input-end').value;
-
-      if (!dateVal) {
-        showToast("日付を選択してください", "error");
-        return;
-      }
-      if (startVal >= endVal) {
-        showToast("開始時刻は終了時刻より前の時間を選択してください", "error");
-        return;
-      }
-
-      const newSlot = {
-        id: `slot-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
-        date: dateVal,
-        startTime: startVal,
-        endTime: endVal
-      };
-
-      // 重複チェック
-      const isDuplicate = state.event.slots.some(
-        s => s.date === newSlot.date && s.startTime === newSlot.startTime && s.endTime === newSlot.endTime
-      );
-
-      if (isDuplicate) {
-        showToast("この候補日時は既に追加されています", "error");
-        return;
-      }
-
-      state.event.slots.push(newSlot);
-      // ソート
-      state.event.slots.sort((a, b) => {
-        if (a.date !== b.date) return a.date.localeCompare(b.date);
-        return a.startTime.localeCompare(b.startTime);
-      });
-
-      showToast("候補日時をリストに追加しました！");
-      render();
-    }
-
-    // 候補の削除
-    function handleRemoveSlot(id) {
-      state.event.slots = state.event.slots.filter(s => s.id !== id);
-      showToast("候補日程を削除しました。");
-      render();
-    }
-
-    // デモデータのロード
-    function handleLoadDemo() {
-      state.event = {
-        title: MOCK_PRESETS.title,
-        description: MOCK_PRESETS.description,
-        hostName: MOCK_PRESETS.hostName,
-        duration: MOCK_PRESETS.duration,
-        slots: [...MOCK_PRESETS.slots],
-        responses: [...MOCK_PRESETS.responses],
-        finalizedSlotId: null
-      };
-      showToast("デモ用データをロードしました！イベントを作成してお試しください。");
-      render();
-    }
-
-    // 新しい日程調整イベントの立ち上げ
-    async function handleCreateEvent(e) {
-      if (e) e.preventDefault();
-      
-      const title = document.getElementById('input-title').value.trim();
-      const hostName = document.getElementById('input-host').value.trim();
-      const duration = document.getElementById('input-duration').value;
-      const description = document.getElementById('input-desc').value.trim();
-
-      if (!title) {
-        showToast("イベント名を入力してください", "error");
-        return;
-      }
-      if (!hostName) {
-        showToast("主催者名を入力してください", "error");
-        return;
-      }
-      if (state.event.slots.length === 0) {
-        showToast("候補候補候補日時を最低1つ追加してください", "error");
-        return;
-      }
-
-      state.event.title = title;
-      state.event.hostName = hostName;
-      state.event.duration = duration;
-      state.event.description = description;
-
-      const generatedId = `ev-${Date.now()}-${Math.random().toString(36).substr(2, 6)}`;
-
-      if (isFirebaseInitialized && db) {
-        try {
-          const docRef = db.collection('artifacts').doc(appId).collection('public').doc('data').collection('events').doc(generatedId);
-          await docRef.set(state.event);
-          window.location.hash = `/event/${generatedId}`;
-          showToast("オンライン調整ページを新しく作成しました！💎");
-        } catch (err) {
-          console.error("Firestore保存エラー:", err);
-          showToast("保存に失敗しました。ローカルモードで起動します。", "error");
-          switchToLocalDashboard();
-        }
-      } else {
-        switchToLocalDashboard();
-      }
-    }
-
-    function switchToLocalDashboard() {
-      state.view = 'dashboard';
-      state.activeTab = 'overview';
-      document.getElementById('btn-back-home').classList.remove('hidden');
-      render();
-    }
-
-    // 回答送信処理
-    async function handleSubmitResponse(e) {
-      if (e) e.preventDefault();
-      const name = document.getElementById('respondent-name').value.trim();
-      const comment = document.getElementById('respondent-comment').value.trim();
-
-      if (!name) {
-        showToast("お名前を入力してください", "error");
-        return;
-      }
-
-      const newResponse = {
-        id: `res-${Date.now()}`,
-        name: name,
-        answers: { ...state.respondentAnswers },
-        comment: comment
-      };
-
-      state.event.responses.push(newResponse);
-
-      if (isFirebaseInitialized && db && state.currentEventId) {
-        try {
-          const docRef = db.collection('artifacts').doc(appId).collection('public').doc('data').collection('events').doc(state.currentEventId);
-          await docRef.update({ responses: state.event.responses });
-          showToast("データベースに出欠情報を送信しました！🚀");
-        } catch (err) {
-          console.error("出欠送信エラー:", err);
-          showToast("送信に失敗しました。お手数ですが再送信してください。", "error");
-          return;
-        }
-      } else {
-        showToast("ローカルに出欠を記録しました。");
-      }
-
-      // フォーム初期化
-      document.getElementById('respondent-name').value = "";
-      document.getElementById('respondent-comment').value = "";
-      state.respondentAnswers = {};
-      state.event.slots.forEach(s => { state.respondentAnswers[s.id] = 'yes'; });
-      state.activeTab = 'overview';
-      render();
-    }
-
-    // 回答の削除
-    function handleRemoveResponse(id) {
-      showConfirmModal("回答データの削除", "この回答を一覧から本当に削除しますか？集計データから即座に除外されます。", async () => {
-        state.event.responses = state.event.responses.filter(r => r.id !== id);
-        
-        if (isFirebaseInitialized && db && state.currentEventId) {
-          try {
-            const docRef = db.collection('artifacts').doc(appId).collection('public').doc('data').collection('events').doc(state.currentEventId);
-            await docRef.update({ responses: state.event.responses });
-            showToast("出欠をクラウドから削除しました。");
-          } catch (err) {
-            showToast("削除に失敗しました", "error");
-          }
-        } else {
-          showToast("回答データを削除しました。");
-          render();
-        }
-      });
-    }
-
-    // 日程の確定
-    async function handleFinalizeSlot(slotId) {
-      state.event.finalizedSlotId = slotId;
-
-      if (isFirebaseInitialized && db && state.currentEventId) {
-        try {
-          const docRef = db.collection('artifacts').doc(appId).collection('public').doc('data').collection('events').doc(state.currentEventId);
-          await docRef.update({ finalizedSlotId: slotId });
-          showToast("開催日時を確定・アナウンスしました！🎉");
-        } catch (err) {
-          showToast("確定処理に失敗しました", "error");
-        }
-      } else {
-        showToast("日程を最終確定しました！🎉");
-        state.activeTab = 'overview';
-        render();
-      }
-    }
-
-    // 日程確定の解除
-    async function handleCancelFinalize() {
-      state.event.finalizedSlotId = null;
-
-      if (isFirebaseInitialized && db && state.currentEventId) {
-        try {
-          const docRef = db.collection('artifacts').doc(appId).collection('public').doc('data').collection('events').doc(state.currentEventId);
-          await docRef.update({ finalizedSlotId: null });
-          showToast("確定を取り消しました。調整を再開できます。");
-        } catch (err) {
-          showToast("取り消しに失敗しました", "error");
-        }
-      } else {
-        showToast("日程確定を取り消しました。");
-        render();
-      }
-    }
-
-    // 招待リンクをクリップボードにコピー
-    function copyShareLink() {
-      let url = window.location.href;
-      if (!state.currentEventId) {
-        url = `${window.location.origin}${window.location.pathname}#/event/ev-demo-mode`;
-      }
-
-      try {
-        const el = document.createElement('textarea');
-        el.value = url;
-        el.setAttribute('readonly', '');
-        el.style.position = 'absolute';
-        el.style.left = '-9999px';
-        document.body.appendChild(el);
-        el.select();
-        el.setSelectionRange(0, 99999);
-        const success = document.execCommand('copy');
-        document.body.removeChild(el);
-
-        if (success) {
-          showToast("招待用リンクをクリップボードにコピーしました！👥");
-        } else {
-          throw new Error();
-        }
-      } catch (e) {
-        showToast("自動コピーに失敗しました。手動でURL欄をコピーしてください。", "error");
-      }
-    }
-
-    function triggerResetEvent() {
-      showConfirmModal("新イベントの作成", "現在の調整画面を離れて、新しい日程調整イベントを作成してもよろしいですか？", () => {
-        window.location.hash = "";
-      });
-    }
-
-    function resetToCreate() {
-      window.location.hash = "";
-    }
-
-    // 出欠回答ボタンのトグルイベント
-    function setTempAnswer(slotId, val) {
-      state.respondentAnswers[slotId] = val;
-      // ボタンの状態表示を変更するため再レンダリング
-      render();
-    }
-
-    // tabの切り替え
-    function setActiveTab(tab) {
-      state.activeTab = tab;
-      render();
-    }
-
-    function calculateSlotScores() {
-      return state.event.slots.map(slot => {
-        let yesCount = 0;
-        let maybeCount = 0;
-        let noCount = 0;
-        let score = 0;
-
-        state.event.responses.forEach(res => {
-          const ans = res.answers[slot.id];
-          if (ans === 'yes') {
-            yesCount++;
-            score += 2;
-          } else if (ans === 'maybe') {
-            maybeCount++;
-            score += 1;
-          } else if (ans === 'no') {
-            noCount++;
-          }
-        });
-
-        return {
-          ...slot,
-          yesCount,
-          maybeCount,
-          noCount,
-          score,
-          totalRespondents: state.event.responses.length
-        };
-      });
-    }
-
-    function getBestSlot(stats) {
-      if (stats.length === 0 || state.event.responses.length === 0) return null;
-      return [...stats].sort((a, b) => {
-        if (b.score !== a.score) return b.score - a.score;
-        return a.noCount - b.noCount;
-      })[0];
-    }
-
-    function render() {
-      const root = document.getElementById('root');
-      
-      if (state.loadingEvent) {
-        root.innerHTML = `
-          <div class="flex flex-col items-center justify-center py-24 space-y-4">
-            <div class="w-10 h-10 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
-            <p class="text-slate-500 text-sm font-semibold">データを安全にロードしています...</p>
-          </div>
-        `;
-        return;
-      }
-
-      if (state.view === 'create') {
-        renderCreateView(root);
-      } else if (state.view === 'dashboard') {
-        renderDashboardView(root);
-      }
-    }
-
-    // 1. 新規作成フォーム描画
-    function renderCreateView(root) {
-      // 候補リストのマークアップ生成
-      let slotsHtml = '';
-      if (state.event.slots.length === 0) {
-        slotsHtml = `
-          <div class="text-center py-10 text-slate-400">
-            <svg class="w-8 h-8 mx-auto opacity-30 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-            </svg>
-            <p class="text-xs">スロットを上部から追加してください。</p>
-          </div>
-        `;
-      } else {
-        slotsHtml = `<div class="space-y-2 max-h-64 overflow-y-auto pr-1">`;
-        state.event.slots.forEach(slot => {
-          slotsHtml += `
-            <div class="flex items-center justify-between p-3 bg-slate-50 border border-slate-100 rounded-xl hover:bg-slate-100/50 transition-all">
-              <div class="flex items-center space-x-2.5">
-                <span class="w-2 h-2 bg-indigo-500 rounded-full"></span>
-                <span class="font-bold text-sm text-slate-700">${formatDate(slot.date)}</span>
-                <span class="text-xs text-slate-500 font-bold bg-white px-2 py-0.5 border border-slate-200 rounded-md">${slot.startTime} ~ ${slot.endTime}</span>
-              </div>
-              <button onclick="handleRemoveSlot('${slot.id}')" type="button" class="p-1.5 text-slate-400 hover:text-rose-500 hover:bg-rose-50 rounded-lg transition-all">
-                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                </svg>
-              </button>
-            </div>
-          `;
-        });
-        slotsHtml += `</div>`;
-      }
-
-      root.innerHTML = `
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start animate-fade-in">
-          <!-- 左：イベント基本情報フォーム -->
-          <div class="lg:col-span-7 bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-slate-200 space-y-6">
-            <div class="flex justify-between items-center border-b border-slate-100 pb-4">
-              <h2 class="text-lg font-bold text-slate-800 flex items-center space-x-2">
-                <span class="p-1.5 bg-indigo-50 text-indigo-600 rounded-xl">
-                  <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-                  </svg>
-                </span>
-                <span>1. 会議の基本設定</span>
-              </h2>
-              <button type="button" onclick="handleLoadDemo()" class="text-[11px] text-indigo-600 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 font-bold px-3 py-1.5 rounded-lg transition-all">
-                ⚡ デモデータの反映
-              </button>
-            </div>
-
-            <form onsubmit="handleCreateEvent(event)" class="space-y-5">
-              <div>
-                <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
-                  会議・イベント名 <span class="text-rose-500">*</span>
-                </label>
-                <input id="input-title" type="text" required value="${state.event.title}" placeholder="例: 【定例】第1回 設計確認ミーティング" class="w-full px-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all placeholder:text-slate-400 bg-slate-50 focus:bg-white text-sm font-semibold" />
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
-                    主催者名 <span class="text-rose-500">*</span>
-                  </label>
-                  <input id="input-host" type="text" required value="${state.event.hostName}" placeholder="例: 佐藤 太朗" class="w-full px-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all placeholder:text-slate-400 bg-slate-50 focus:bg-white text-sm font-semibold" />
-                </div>
-                <div>
-                  <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
-                    所要時間 (目安)
-                  </label>
-                  <select id="input-duration" class="w-full px-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all bg-slate-50 text-sm font-semibold">
-                    <option value="15分" ${state.event.duration === "15分" ? "selected" : ""}>15分</option>
-                    <option value="30分" ${state.event.duration === "30分" ? "selected" : ""}>30分</option>
-                    <option value="45分" ${state.event.duration === "45分" ? "selected" : ""}>45分</option>
-                    <option value="60分" ${state.event.duration === "60分" ? "selected" : ""}>60分 (1時間)</option>
-                    <option value="90分" ${state.event.duration === "90分" ? "selected" : ""}>90分 (1.5時間)</option>
-                    <option value="120分" ${state.event.duration === "120分" ? "selected" : ""}>120分 (2時間)</option>
-                    <option value="終日" ${state.event.duration === "終日" ? "selected" : ""}>終日 / その他</option>
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
-                  アジェンダ・備考 (任意)
-                </label>
-                <textarea id="input-desc" rows="3" placeholder="アジェンダ、参考URL、事前確認資料の配置先などを記入しておくと便利です。" class="w-full px-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all placeholder:text-slate-400 bg-slate-50 focus:bg-white text-sm leading-relaxed font-medium">${state.event.description}</textarea>
-              </div>
-
-              <div class="pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div class="text-xs text-slate-400 max-w-sm">
-                  右側の「候補日時の追加」欄から、日程をリストに1件以上追加した後に作成ボタンを押してください。
-                </div>
-                <button type="submit" class="bg-gradient-to-r from-indigo-600 to-violet-600 text-white font-bold px-6 py-3 rounded-xl shadow-lg shadow-indigo-100 hover:shadow-indigo-200 active:scale-98 transition-all flex items-center justify-center space-x-2 text-sm">
-                  <span>調整イベントを作成</span>
-                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" /></svg>
-                </button>
-              </div>
-            </form>
-          </div>
-
-          <!-- 右：候補日時の登録とプレビュー -->
-          <div class="lg:col-span-5 space-y-6">
-            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-              <h3 class="text-md font-bold text-slate-800 border-b border-slate-100 pb-3 mb-4 flex items-center space-x-2">
-                <span class="p-1.5 bg-indigo-50 text-indigo-600 rounded-lg">
-                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
-                </span>
-                <span>2. 候補日時の追加</span>
-              </h3>
-
-              <div class="space-y-4">
-                <div>
-                  <label class="block text-xs font-semibold text-slate-500 mb-1.5">日付</label>
-                  <input id="input-date" type="date" value="${state.tempDate}" class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none text-sm font-semibold" />
-                </div>
-
-                <div class="grid grid-cols-2 gap-3">
-                  <div>
-                    <label class="block text-xs font-semibold text-slate-500 mb-1.5">開始時刻</label>
-                    <input id="input-start" type="time" value="${state.tempStartTime}" class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none text-sm" />
-                  </div>
-                  <div>
-                    <label class="block text-xs font-semibold text-slate-500 mb-1.5">終了時刻</label>
-                    <input id="input-end" type="time" value="${state.tempEndTime}" class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none text-sm" />
-                  </div>
-                </div>
-
-                <button type="button" onclick="handleAddSlot(event)" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold py-2.5 rounded-xl transition-all flex items-center justify-center space-x-2 text-sm">
-                  <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" /></svg>
-                  <span>候補リストに登録する</span>
-                </button>
-              </div>
-            </div>
-
-            <!-- 登録された候補一覧 -->
-            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-              <div class="flex justify-between items-center border-b border-slate-100 pb-3 mb-4">
-                <span class="text-sm font-bold text-slate-800">登録された候補 (${state.event.slots.length}件)</span>
-              </div>
-              ${slotsHtml}
-            </div>
-          </div>
-        </div>
-      `;
-
-      // 明日の日付をデフォルト設定
-      if (!state.tempDate) {
-        const tomorrow = new Date();
-        tomorrow.setDate(tomorrow.getDate() + 1);
-        const yyyy = tomorrow.getFullYear();
-        const mm = String(tomorrow.getMonth() + 1).padStart(2, '0');
-        const dd = String(tomorrow.getDate()).padStart(2, '0');
-        state.tempDate = `${yyyy}-${mm}-${dd}`;
-        document.getElementById('input-date').value = state.tempDate;
-      }
-    }
-
-    // 2. ダッシュボード画面描画
-    function renderDashboardView(root) {
-      const stats = calculateSlotScores();
-      const best = getBestSlot(stats);
-
-      // A: 会議確定バナー
-      let finalizedBanner = '';
-      if (state.event.finalizedSlotId) {
-        const finalSlot = state.event.slots.find(s => s.id === state.event.finalizedSlotId);
-        if (finalSlot) {
-          finalizedBanner = `
-            <div class="mt-6 p-4 bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-fade-in">
-              <div class="flex items-center space-x-3">
-                <div class="bg-emerald-600 text-white p-2.5 rounded-xl shadow-md flex items-center justify-center">
-                  <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
-                  </svg>
-                </div>
-                <div>
-                  <span class="text-xs font-bold text-emerald-700 block uppercase tracking-wide">決定した会議日程 🎉</span>
-                  <strong class="text-lg text-emerald-950">${formatDate(finalSlot.date)} ${finalSlot.startTime} ~ ${finalSlot.endTime}</strong>
-                </div>
-              </div>
-              <button onclick="handleCancelFinalize()" class="text-xs text-slate-500 hover:text-rose-600 font-bold transition-all underline">
-                確定を取り消す
-              </button>
-            </div>
-          `;
-        }
-      }
-
-      // B: タブナビゲーション
-      const isOverview = state.activeTab === 'overview';
-      const isRespond = state.activeTab === 'respond';
-      const isHost = state.activeTab === 'host-actions';
-
-      const tabNav = `
-        <div class="flex border-b border-slate-200 bg-white rounded-t-xl px-2">
-          <button onclick="setActiveTab('overview')" class="px-5 py-3.5 font-bold text-xs sm:text-sm border-b-2 transition-all flex items-center space-x-2 ${
-            isOverview ? 'border-indigo-600 text-indigo-600 bg-indigo-50/20' : 'border-transparent text-slate-500 hover:text-slate-700'
-          }">
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
-            <span>調整マトリクス</span>
-            <span class="bg-slate-100 text-slate-600 text-xs font-bold px-2 py-0.5 rounded-full ml-1">${state.event.responses.length}</span>
-          </button>
-          
-          <button ${state.event.finalizedSlotId ? 'disabled' : ''} onclick="setActiveTab('respond')" class="px-5 py-3.5 font-bold text-xs sm:text-sm border-b-2 transition-all flex items-center space-x-2 ${
-            state.event.finalizedSlotId ? 'opacity-30 cursor-not-allowed' : ''
-          } ${
-            isRespond ? 'border-indigo-600 text-indigo-600 bg-indigo-50/20' : 'border-transparent text-slate-500 hover:text-slate-700'
-          }">
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" /></svg>
-            <span>出欠回答を送信</span>
-          </button>
-
-          <button onclick="setActiveTab('host-actions')" class="px-5 py-3.5 font-bold text-xs sm:text-sm border-b-2 transition-all flex items-center space-x-2 ${
-            isHost ? 'border-indigo-600 text-indigo-600 bg-indigo-50/20' : 'border-transparent text-slate-500 hover:text-slate-700'
-          }">
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" /></svg>
-            <span>日程を確定する</span>
-          </button>
-        </div>
-      `;
-
-      // C: 各タブのコンポーネントレンダリング
-      let tabContent = '';
-      if (isOverview) {
-        tabContent = renderMatrixTab(stats, best);
-      } else if (isRespond) {
-        tabContent = renderRespondTab();
-      } else if (isHost) {
-        tabContent = renderHostTab(stats);
-      }
-
-      root.innerHTML = `
-        <div class="space-y-6 animate-fade-in">
-          <!-- イベント要約カード -->
-          <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden">
-            <div class="absolute top-0 right-0 w-44 h-44 bg-indigo-500/5 rounded-full blur-3xl pointer-events-none"></div>
-            
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div class="space-y-2.5">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="px-2.5 py-1 text-xs font-bold text-indigo-700 bg-indigo-50 rounded-full border border-indigo-100">
-                    ⏱️ 所要時間: ${state.event.duration}
-                  </span>
-                  <span class="text-xs text-slate-400 font-semibold">主催: ${state.event.hostName}</span>
-                </div>
-                <h1 class="text-2xl font-bold text-slate-900 tracking-tight">${state.event.title}</h1>
-                ${state.event.description ? `<p class="text-sm text-slate-500 max-w-2xl leading-relaxed">${state.event.description}</p>` : ''}
-              </div>
-
-              <div>
-                <button onclick="copyShareLink()" class="flex items-center space-x-1.5 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-xl text-sm font-bold transition-all shadow-lg shadow-indigo-100">
-                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 10.742l4.636-2.318a3 3 0 111.414 1.414l-4.636 2.318a3 3 0 11-1.414-1.414zm0 2.516l4.636 2.318a3 3 0 11-1.414 1.414l-4.636-2.318a3 3 0 111.414-1.414z" /></svg>
-                  <span>共有用リンクをコピー</span>
-                </button>
-              </div>
-            </div>
-
-            <!-- チュートリアルボックス -->
-            <div class="mt-4 p-3 bg-indigo-50/50 border border-indigo-100 rounded-xl flex items-start space-x-2">
-              <span class="text-sm">💡</span>
-              <p class="text-xs text-indigo-950 leading-relaxed">
-                <strong>オンライン調整テスト方法:</strong> 右上のボタンで共有リンクをコピーし、別のシークレットウィンドウやスマホで開いてみてください。異なる名前で出欠を送ると、この画面へ<strong>リアルタイムに即座に同期</strong>します！
-              </p>
-            </div>
-
-            ${finalizedBanner}
-          </div>
-
-          <!-- タブナビ -->
-          ${tabNav}
-
-          <!-- タブ中身 -->
-          <div class="mt-4">${tabContent}</div>
-        </div>
-      `;
-    }
-
-    // マトリクスタブレンダリング
-    function renderMatrixTab(stats, best) {
-      // D: 最有力推薦
-      let recommendationWidget = '';
-      if (best && !state.event.finalizedSlotId) {
-        recommendationWidget = `
-          <div class="bg-gradient-to-r from-indigo-50/80 to-violet-50 border border-indigo-100 rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div class="flex items-center space-x-3.5">
-              <div class="bg-indigo-600 text-white p-3 rounded-xl shadow-md">
-                <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" /></svg>
-              </div>
-              <div>
-                <h4 class="font-bold text-indigo-900 text-xs sm:text-sm">💡 現在のスコアが最も高い最有力候補日程</h4>
-                <p class="text-lg sm:text-xl font-black text-slate-800 mt-1">
-                  ${formatDate(best.date)} ${best.startTime} ~ ${best.endTime}
-                </p>
-                <p class="text-[11px] text-slate-500 font-bold mt-0.5">
-                  ( ◯可能: ${best.yesCount}名 , △調整中: ${best.maybeCount}名 , ×不可: ${best.noCount}名 )
-                </p>
-              </div>
-            </div>
-            <button onclick="handleFinalizeSlot('${best.id}')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-md hover:shadow-indigo-100 active:scale-95 transition-all self-start md:self-center">
-              この日程で決定する
-            </button>
-          </div>
-        `;
-      }
-
-      // マトリクステーブル生成
-      let tableHeaderSlots = '';
-      state.event.slots.forEach(slot => {
-        const isBest = best && best.id === slot.id && !state.event.finalizedSlotId;
-        const isFinal = state.event.finalizedSlotId === slot.id;
-        
-        tableHeaderSlots += `
-          <th class="py-4 px-4 text-center border-l border-slate-100 min-w-[130px] transition-all relative ${
-            isFinal ? 'bg-emerald-50/50 text-emerald-950 font-black' : isBest ? 'bg-indigo-50/40 text-indigo-950 font-bold' : ''
-          }">
-            ${isFinal ? `<span class="absolute top-0 inset-x-0 mx-auto text-[9px] bg-emerald-600 text-white py-0.5 px-2 rounded-b-md w-max font-bold">決定</span>` : ''}
-            ${isBest && !isFinal ? `<span class="absolute top-0 inset-x-0 mx-auto text-[9px] bg-indigo-500 text-white py-0.5 px-2 rounded-b-md w-max font-bold">最有力</span>` : ''}
-            <div class="text-[11px] text-slate-500 font-bold pt-2">${formatDate(slot.date)}</div>
-            <div class="text-sm text-slate-800 font-extrabold mt-0.5">${slot.startTime} ~ ${slot.endTime}</div>
-          </th>
-        `;
-      });
-
-      let tableRows = '';
-      if (state.event.responses.length === 0) {
-        tableRows = `
-          <tr>
-            <td colSpan="${state.event.slots.length + 1}" class="py-14 text-center text-slate-400">
-              <div class="max-w-xs mx-auto space-y-3">
-                <p class="text-sm font-bold text-slate-500">回答データがありません</p>
-                <p class="text-xs text-slate-400">「出欠回答を送信」タブより、出欠データをテスト登録できます。</p>
-                <button onclick="setActiveTab('respond')" class="text-xs bg-indigo-50 hover:bg-indigo-100 text-indigo-600 border border-indigo-200 font-bold px-3 py-1.5 rounded-lg transition-all">
-                  ダミー回答を入力する
-                </button>
-              </div>
-            </td>
-          </tr>
-        `;
-      } else {
-        // 各回答行
-        state.event.responses.forEach(response => {
-          tableRows += `
-            <tr class="hover:bg-slate-50/30 transition-all">
-              <td class="py-4 px-6">
-                <div class="flex flex-col">
-                  <span class="font-bold text-slate-700 text-sm">${response.name}</span>
-                  ${response.comment ? `<span class="text-xs text-slate-400 mt-1 max-w-[180px] truncate" title="${response.comment}">💬 ${response.comment}</span>` : ''}
-                </div>
-              </td>
-          `;
-
-          state.event.slots.forEach(slot => {
-            const answer = response.answers[slot.id];
-            const isFinal = state.event.finalizedSlotId === slot.id;
-            let iconMarkup = '';
-
-            if (answer === 'yes') {
-              iconMarkup = `<span class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold" title="可能">◯</span>`;
-            } else if (answer === 'maybe') {
-              iconMarkup = `<span class="w-8 h-8 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center font-bold" title="調整中">△</span>`;
-            } else if (answer === 'no') {
-              iconMarkup = `<span class="w-8 h-8 rounded-full bg-rose-100 text-rose-800 flex items-center justify-center font-bold" title="不可">×</span>`;
-            }
-
-            tableRows += `
-              <td class="py-4 px-4 border-l border-slate-100 text-center transition-all ${isFinal ? 'bg-emerald-50/20' : ''}">
-                <div class="flex justify-center">${iconMarkup}</div>
-              </td>
-            `;
-          });
-          tableRows += `</tr>`;
-        });
-
-        // 総合スコア行
-        tableRows += `
-          <tr class="bg-slate-50/80 font-semibold border-t-2 border-slate-200">
-            <td class="py-3.5 px-6 text-xs text-slate-500 font-bold uppercase">総合スコア</td>
-        `;
-        stats.forEach(stat => {
-          const isBest = best && best.id === stat.id && !state.event.finalizedSlotId;
-          const isFinal = state.event.finalizedSlotId === stat.id;
-          tableRows += `
-            <td class="py-3.5 px-4 text-center border-l border-slate-100 transition-all ${
-              isFinal ? 'bg-emerald-50' : isBest ? 'bg-indigo-50/30' : ''
-            }">
-              <div class="text-sm font-black text-slate-800">${stat.score} <span class="text-[9px] text-slate-400 font-bold">pts</span></div>
-            </td>
-          `;
-        });
-        tableRows += `</tr>`;
-
-        // 内訳集計行
-        tableRows += `
-          <tr class="bg-slate-50/50 text-xs font-semibold">
-            <td class="py-3 px-6 text-slate-400 font-bold">◯ / △ / × の集計</td>
-        `;
-        stats.forEach(stat => {
-          const isBest = best && best.id === stat.id && !state.event.finalizedSlotId;
-          const isFinal = state.event.finalizedSlotId === stat.id;
-          tableRows += `
-            <td class="py-3 px-4 text-center border-l border-slate-100 text-xs text-slate-500 transition-all ${
-              isFinal ? 'bg-emerald-50' : isBest ? 'bg-indigo-50/30' : ''
-            }">
-              <div class="flex flex-col space-y-0.5 text-[11px] font-bold">
-                <span class="text-emerald-700">◯ : ${stat.yesCount}人</span>
-                <span class="text-amber-700">△ : ${stat.maybeCount}人</span>
-                <span class="text-rose-700">× : ${stat.noCount}人</span>
-              </div>
-            </td>
-          `;
-        });
-        tableRows += `</tr>`;
-      }
-
-      // コメントフィード
-      let commentsHtml = '';
-      const hasComments = state.event.responses.some(r => r.comment);
-      if (hasComments) {
-        commentsHtml += `
-          <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
-            <h3 class="text-sm font-bold text-slate-800 mb-4 flex items-center space-x-2">
-              <span>💬 参加者コメント・連絡事項</span>
-            </h3>
-            <div class="space-y-2">
-        `;
-        state.event.responses.forEach(res => {
-          if (res.comment) {
-            commentsHtml += `
-              <div class="p-3 bg-slate-50 rounded-xl border border-slate-100 text-xs sm:text-sm flex justify-between items-start gap-3">
-                <div>
-                  <span class="font-bold text-slate-700">${res.name}</span>
-                  <p class="text-slate-600 mt-1 leading-relaxed font-medium">${res.comment}</p>
-                </div>
-                <button type="button" onclick="handleRemoveResponse('${res.id}')" class="text-xs text-rose-500 hover:bg-rose-50 px-2 py-1 rounded transition-all font-bold">
-                  削除
-                </button>
-              </div>
-            `;
-          }
-        });
-        commentsHtml += `</div></div>`;
-      }
-
-      return `
-        <div class="space-y-6 animate-fade-in">
-          ${recommendationWidget}
-          
-          <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
-            <div class="p-4 border-b border-slate-200 bg-slate-50/50 flex justify-between items-center flex-wrap gap-2">
-              <span class="font-extrabold text-slate-700 text-sm">出欠マトリクス</span>
-              <span class="text-[10px] text-slate-500 font-bold bg-white px-3 py-1 border border-slate-200 rounded-full shadow-2xs">
-                基準点：◯ (2点) / △ (1点) / × (0点)
-              </span>
-            </div>
-
-            <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse min-w-[650px]">
-                <thead>
-                  <tr class="bg-slate-50 border-b border-slate-200">
-                    <th class="py-4 px-6 text-xs font-bold text-slate-400 uppercase tracking-wider w-1/4">
-                      参加メンバー (${state.event.responses.length}名)
-                    </th>
-                    ${tableHeaderSlots}
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100">
-                  ${tableRows}
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          ${commentsHtml}
-        </div>
-      `;
-    }
-
-    // 回答送信フォーム描画
-    function renderRespondTab() {
-      let slotsSelectorHtml = '';
-
-      state.event.slots.forEach(slot => {
-        // 回答が未定義の場合は初期値 'yes'
-        const ans = state.respondentAnswers[slot.id] || 'yes';
-
-        slotsSelectorHtml += `
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between p-3 bg-slate-50 border border-slate-200/50 rounded-xl transition-all gap-3">
-            <div class="flex items-center space-x-2.5">
-              <span class="w-2 h-2 bg-indigo-500 rounded-full"></span>
-              <div>
-                <span class="font-bold text-sm text-slate-700">${formatDate(slot.date)}</span>
-                <span class="text-xs text-slate-500 font-bold ml-2">${slot.startTime} ~ ${slot.endTime}</span>
-              </div>
-            </div>
-
-            <div class="flex items-center space-x-1.5 self-end sm:self-center">
-              <button type="button" onclick="setTempAnswer('${slot.id}', 'yes')" class="flex items-center space-x-1 px-3 py-1.5 rounded-lg border text-xs font-bold transition-all ${
-                ans === 'yes' ? 'bg-emerald-500 border-emerald-600 text-white shadow-xs' : 'bg-white border-slate-200 text-slate-500 hover:bg-slate-50'
-              }">
-                <span>◯ 可能</span>
-              </button>
-              <button type="button" onclick="setTempAnswer('${slot.id}', 'maybe')" class="flex items-center space-x-1 px-3 py-1.5 rounded-lg border text-xs font-bold transition-all ${
-                ans === 'maybe' ? 'bg-amber-500 border-amber-600 text-white shadow-xs' : 'bg-white border-slate-200 text-slate-500 hover:bg-slate-50'
-              }">
-                <span>△ 調整中</span>
-              </button>
-              <button type="button" onclick="setTempAnswer('${slot.id}', 'no')" class="flex items-center space-x-1 px-3 py-1.5 rounded-lg border text-xs font-bold transition-all ${
-                ans === 'no' ? 'bg-rose-500 border-rose-600 text-white shadow-xs' : 'bg-white border-slate-200 text-slate-500 hover:bg-slate-50'
-              }">
-                <span>× 不可</span>
-              </button>
-            </div>
-          </div>
-        `;
-      });
-
-      return `
-        <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm max-w-2xl mx-auto animate-fade-in">
-          <div class="border-b border-slate-100 pb-4 mb-6">
-            <h2 class="text-lg font-bold text-slate-800 flex items-center space-x-2">
-              <span class="p-1 bg-indigo-50 text-indigo-600 rounded">
-                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" /></svg>
-              </span>
-              <span>現在の出欠回答</span>
-            </h2>
-            <p class="text-xs text-slate-400 mt-1">お名前と、各日程に対する都合の良い日程を選択して送信してください。</p>
-          </div>
-
-          <form onsubmit="handleSubmitResponse(event)" class="space-y-6">
-            <div>
-              <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
-                お名前 <span class="text-rose-500">*</span>
-              </label>
-              <input id="respondent-name" type="text" required placeholder="例: 佐藤 太郎" class="w-full px-4 py-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none text-sm bg-slate-50 focus:bg-white font-semibold" />
-            </div>
-
-            <div>
-              <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">
-                出欠状況の選択 <span class="text-rose-500">*</span>
-              </label>
-              <div class="space-y-3">${slotsSelectorHtml}</div>
-            </div>
-
-            <div>
-              <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
-                伝達事項・コメント (任意)
-              </label>
-              <textarea id="respondent-comment" rows="2" placeholder="特定の開始時間での遅刻の可能性や、要望などを書き込めます。" class="w-full px-4 py-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none text-sm bg-slate-50 focus:bg-white"></textarea>
-            </div>
-
-            <div class="pt-4 border-t border-slate-100 flex justify-end space-x-2">
-              <button type="button" onclick="setActiveTab('overview')" class="px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-100 font-bold text-slate-500 text-sm transition-all">
-                キャンセル
-              </button>
-              <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-5 py-2 rounded-xl shadow-md shadow-indigo-100 transition-all text-sm">
-                回答を送信する
-              </button>
-            </div>
-          </form>
-        </div>
-      `;
-    }
-
-    // 主催者の日程確定フォーム描画
-    function renderHostTab(stats) {
-      let finalizeSelectorList = '';
-
-      state.event.slots.forEach(slot => {
-        const slotStat = stats.find(s => s.id === slot.id) || {};
-        const isSelected = state.event.finalizedSlotId === slot.id;
-
-        finalizeSelectorList += `
-          <div class="p-4 rounded-xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
-            isSelected ? 'bg-emerald-50 border-emerald-300 shadow-sm shadow-emerald-50' : 'bg-slate-50 border-slate-200 hover:bg-slate-100/50'
-          }">
-            <div class="flex items-start space-x-3">
-              <div class="mt-0.5 w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black ${
-                isSelected ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-500'
-              }">
-                ${isSelected ? '✓' : ''}
-              </div>
-              <div>
-                <span class="font-extrabold text-slate-800 text-sm sm:text-base">
-                  ${formatDate(slot.date)} ${slot.startTime} ~ ${slot.endTime}
-                </span>
-                <div class="text-[11px] text-slate-500 mt-1 flex space-x-3 font-bold">
-                  <span class="text-emerald-700">◯ : ${slotStat.yesCount || 0}人</span>
-                  <span class="text-amber-700">△ : ${slotStat.maybeCount || 0}人</span>
-                  <span class="text-rose-700">× : ${slotStat.noCount || 0}人</span>
-                </div>
-              </div>
-            </div>
-
-            <div>
-              ${isSelected 
-                ? `<button type="button" onclick="handleCancelFinalize()" class="w-full sm:w-auto bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold px-4 py-2 rounded-lg transition-all">確定を解除する</button>`
-                : `<button type="button" onclick="handleFinalizeSlot('${slot.id}')" class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 py-2 rounded-lg transition-all shadow-lg shadow-indigo-100">この日程で確定する</button>`
-              }
-            </div>
-          </div>
-        `;
-      });
-
-      return `
-        <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm max-w-2xl mx-auto animate-fade-in">
-          <div class="border-b border-slate-100 pb-4 mb-6">
-            <h2 class="text-lg font-bold text-slate-800 flex items-center space-x-2">
-              <span class="p-1 bg-indigo-50 text-indigo-600 rounded">
-                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" /></svg>
-              </span>
-              <span>最終日程の確定</span>
-            </h2>
-            <p class="text-xs text-slate-400 mt-1">
-              参加メンバー全員の回答状況を参考にして、最終開催日を1つ確定します。確定後、出席メンバーに決定事項が表示されます。
-            </p>
-          </div>
-
-          <div class="space-y-4">
-            ${finalizeSelectorList}
-          </div>
-        </div>
-      `;
-    }
-
-    window.onload = function() {
-      // 1. Firebaseの接続を初期化
-      initFirebase();
-
-      // 2. ルーティングの解決
-      handleRouting();
-    };
-
-    // ハッシュ変更時も常に同期
-    window.onhashchange = function() {
-      handleRouting();
-    };
-  </script>
+  <footer>
+    <div class="container">© 2026 生成AIモデルガイド。情報は変化するため、導入時は必ず公式情報を確認してください。</div>
+  </footer>
 </body>
 </html>
